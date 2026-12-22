@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.env
+.streamlit/secrets.toml
+sample_workspace/backlog.json
+sample_workspace/backlog.*.tmp
+sample_workspace/backlog.lock
