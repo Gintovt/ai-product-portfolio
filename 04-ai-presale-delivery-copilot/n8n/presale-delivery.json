@@ -1,0 +1,112 @@
+{
+  "name": "AI Presale & Delivery Copilot",
+  "nodes": [
+    {
+      "id": "bb394dd5-011b-4062-927a-1bdcbf213d01",
+      "name": "B2B request webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "bfb56a1e-38ba-4c43-9dd4-2be51b443d11",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "presale-request",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "bb394dd5-011b-4062-927a-1bdcbf213d02",
+      "name": "RAG and draft (REST)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://presale-api:8000/api/presale",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 90000
+        }
+      }
+    },
+    {
+      "id": "bb394dd5-011b-4062-927a-1bdcbf213d03",
+      "name": "Human approval webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        230
+      ],
+      "webhookId": "bfb56a1e-38ba-4c43-9dd4-2be51b443d12",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "presale-approval",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "bb394dd5-011b-4062-927a-1bdcbf213d04",
+      "name": "Review and MCP task (REST)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        340,
+        230
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://presale-api:8000/api/approval",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 90000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "B2B request webhook": {
+      "main": [
+        [
+          {
+            "node": "RAG and draft (REST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human approval webhook": {
+      "main": [
+        [
+          {
+            "node": "Review and MCP task (REST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false
+  }
+}

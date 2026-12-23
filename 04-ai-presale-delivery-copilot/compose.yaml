@@ -1,0 +1,38 @@
+services:
+  presale-api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      PRESALE_DB: /state/presale.sqlite3
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+    volumes:
+      - presale-state:/state
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n-state:/home/node/.n8n
+      - ./n8n:/workflows:ro
+    depends_on:
+      - presale-api
+  streamlit:
+    build: .
+    command: ["streamlit", "run", "app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      PRESALE_API_URL: http://presale-api:8000
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      - presale-api
+      - n8n
+volumes:
+  presale-state:
+  n8n-state:
+
